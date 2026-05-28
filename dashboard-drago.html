@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Premier Food Trailers LLC — Sales Dashboard 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg-0:#070b14;
+    --bg-1:#0d1322;
+    --bg-2:#131a2c;
+    --bg-3:#1a2238;
+    --line:#1f2840;
+    --line-2:#2a3554;
+    --text:#e6ebf5;
+    --text-dim:#9aa4bf;
+    --text-mute:#6b7591;
+    --accent:#5b8cff;
+    --accent-2:#7c5cff;
+    --green:#2dd4a4;
+    --green-soft:rgba(45,212,164,0.12);
+    --red:#ff5a76;
+    --red-soft:rgba(255,90,118,0.12);
+    --amber:#fbbf24;
+    --amber-soft:rgba(251,191,36,0.12);
+    --cyan:#22d3ee;
+    --violet:#a78bfa;
+    --shadow:0 10px 30px rgba(0,0,0,0.35);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg-0);color:var(--text);font-family:"Inter","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,sans-serif;-webkit-font-smoothing:antialiased;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(91,140,255,0.10), transparent 60%),
+      radial-gradient(900px 500px at 110% 0%, rgba(124,92,255,0.08), transparent 60%),
+      radial-gradient(1000px 700px at 50% 120%, rgba(34,211,238,0.05), transparent 60%),
+      var(--bg-0);
+    min-height:100vh;
+  }
+  .wrap{max-width:1480px;margin:0 auto;padding:28px 28px 80px;}
+
+  /* Top Bar */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#5b8cff 0%,#7c5cff 50%,#22d3ee 100%);display:grid;place-items:center;box-shadow:0 8px 24px rgba(91,140,255,0.35)}
+  .logo svg{width:22px;height:22px}
+  .title{font-size:20px;font-weight:700;letter-spacing:.2px}
+  .subtitle{font-size:12px;color:var(--text-dim);margin-top:2px;letter-spacing:.2px}
+  .actions{display:flex;align-items:center;gap:10px}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--bg-2);border:1px solid var(--line);font-size:12px;color:var(--text-dim)}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(45,212,164,0.18)}
+
+  /* Hero */
+  .hero{
+    background:linear-gradient(135deg, rgba(91,140,255,0.10), rgba(124,92,255,0.06) 60%, transparent);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 24px;
+    margin-bottom:22px;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  }
+  .hero-text{max-width:760px}
+  .hero h2{margin:0 0 6px;font-size:18px;font-weight:700;letter-spacing:.2px}
+  .hero p{margin:0;color:var(--text-dim);font-size:13.5px;line-height:1.55}
+  .hero-badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:600}
+  .badge-green{background:var(--green-soft);color:var(--green);border:1px solid rgba(45,212,164,0.2)}
+  .badge-amber{background:var(--amber-soft);color:var(--amber);border:1px solid rgba(251,191,36,0.2)}
+  .badge-red{background:var(--red-soft);color:var(--red);border:1px solid rgba(255,90,118,0.2)}
+  .badge-blue{background:rgba(91,140,255,0.12);color:#7eaaff;border:1px solid rgba(91,140,255,0.2)}
+
+  /* KPI grid */
+  .grid-kpi{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:14px;margin-bottom:22px}
+  @media(max-width:1100px){.grid-kpi{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:600px){.grid-kpi{grid-template-columns:1fr}}
+  .kpi{position:relative;background:linear-gradient(180deg,var(--bg-2),var(--bg-1));border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;overflow:hidden;transition:transform .18s ease,border-color .18s ease}
+  .kpi:hover{transform:translateY(-2px);border-color:var(--line-2)}
+  .kpi::before{content:'';position:absolute;inset:0;border-radius:var(--radius);background:var(--kpi-accent,rgba(91,140,255,0.04));pointer-events:none}
+  .kpi-icon{width:36px;height:36px;border-radius:10px;background:var(--kpi-icon-bg,rgba(91,140,255,0.12));display:grid;place-items:center;margin-bottom:12px}
+  .kpi-icon svg{width:18px;height:18px}
+  .kpi-label{font-size:11px;color:var(--text-mute);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+  .kpi-value{font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1}
+  .kpi-sub{font-size:12px;color:var(--text-dim);margin-top:6px}
+  .kpi-bar{height:3px;border-radius:2px;background:var(--line);margin-top:14px;overflow:hidden}
+  .kpi-bar-fill{height:100%;border-radius:2px;background:var(--kpi-bar-color,var(--accent))}
+
+  /* Chart grid */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+  .grid-3{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:22px}
+  @media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--bg-2),var(--bg-1));border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card-title{font-size:13px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.8px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .card-title span{display:inline-block;width:3px;height:14px;border-radius:2px;background:var(--accent)}
+  canvas{width:100%!important}
+
+  /* Dealer table */
+  .tbl-wrap{overflow-x:auto;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:11px;color:var(--text-mute);text-transform:uppercase;letter-spacing:.8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+  td{padding:10px 12px;border-bottom:1px solid rgba(31,40,64,0.6);color:var(--text);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(91,140,255,0.04)}
+  .stage-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
+  .stage-won{background:var(--green-soft);color:var(--green)}
+  .stage-neg{background:var(--amber-soft);color:var(--amber)}
+  .stage-lost{background:var(--red-soft);color:var(--red)}
+  .reorder-y{color:var(--green);font-size:11px;font-weight:700}
+  .reorder-n{color:var(--text-mute);font-size:11px}
+  .city-chip{display:inline-block;padding:2px 8px;border-radius:6px;background:rgba(91,140,255,0.08);color:#7eaaff;font-size:11px}
+  .amount{font-weight:700;font-variant-numeric:tabular-nums}
+  .won-amount{color:var(--green)}
+  .neg-amount{color:var(--amber)}
+  .lost-amount{color:var(--red)}
+
+  /* Pipeline summary */
+  .pipeline-row{display:flex;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+  .pipe-block{flex:1;min-width:180px;background:linear-gradient(180deg,var(--bg-2),var(--bg-1));border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:6px}
+  .pipe-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-mute)}
+  .pipe-val{font-size:24px;font-weight:800;letter-spacing:-.5px}
+  .pipe-count{font-size:12px;color:var(--text-dim)}
+  .pipe-bar-track{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
+  .pipe-bar-fill{height:100%;border-radius:2px}
+
+  /* Footer */
+  .footer{margin-top:40px;text-align:center;font-size:11px;color:var(--text-mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div>
+        <div class="title">Premier Food Trailers LLC</div>
+        <div class="subtitle">Sales Intelligence Dashboard · 2026</div>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="pill"><span class="dot"></span> 44 Deals Tracked</div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-text">
+      <h2>Sales Overview — YTD 2026</h2>
+      <p>Premier Food Trailers is tracking <strong style="color:var(--green)">$181,436</strong> in closed-won revenue across 29 deals, with <strong style="color:var(--amber)">$92,009</strong> in active pipeline (14 negotiations). Top market is San Antonio, TX. Reorder rate stands at <strong style="color:var(--cyan)">86%</strong>.</p>
+      <div class="hero-badges">
+        <span class="badge badge-green">✓ 29 Won</span>
+        <span class="badge badge-amber">⟳ 14 In Negotiation</span>
+        <span class="badge badge-red">✕ 1 Lost</span>
+        <span class="badge badge-blue">🔄 86% Reorder Rate</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI GRID -->
+  <div class="grid-kpi">
+
+    <div class="kpi" style="--kpi-accent:rgba(45,212,164,0.06);--kpi-icon-bg:rgba(45,212,164,0.14);--kpi-bar-color:var(--green)">
+      <div class="kpi-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2dd4a4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="kpi-label">Closed-Won Revenue</div>
+      <div class="kpi-value" style="color:var(--green)">$181,436</div>
+      <div class="kpi-sub">Across 29 won deals</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:66%"></div></div>
+    </div>
+
+    <div class="kpi" style="--kpi-accent:rgba(251,191,36,0.06);--kpi-icon-bg:rgba(251,191,36,0.14);--kpi-bar-color:var(--amber)">
+      <div class="kpi-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <div class="kpi-label">Active Pipeline</div>
+      <div class="kpi-value" style="color:var(--amber)">$92,009</div>
+      <div class="kpi-sub">14 deals in negotiation</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:33%"></div></div>
+    </div>
+
+    <div class="kpi" style="--kpi-accent:rgba(91,140,255,0.06);--kpi-icon-bg:rgba(91,140,255,0.14);--kpi-bar-color:var(--accent)">
+      <div class="kpi-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#5b8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="kpi-label">Win Rate</div>
+      <div class="kpi-value" style="color:var(--accent)">65.9%</div>
+      <div class="kpi-sub">29 won / 44 total deals</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:65.9%"></div></div>
+    </div>
+
+    <div class="kpi" style="--kpi-accent:rgba(34,211,238,0.06);--kpi-icon-bg:rgba(34,211,238,0.14);--kpi-bar-color:var(--cyan)">
+      <div class="kpi-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      </div>
+      <div class="kpi-label">Reorder Rate</div>
+      <div class="kpi-value" style="color:var(--cyan)">86.4%</div>
+      <div class="kpi-sub">38 of 44 deals flagged Y</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:86.4%"></div></div>
+    </div>
+
+  </div>
+
+  <!-- PIPELINE BLOCKS -->
+  <div class="pipeline-row">
+    <div class="pipe-block">
+      <div class="pipe-label">Won</div>
+      <div class="pipe-val" style="color:var(--green)">$181,436</div>
+      <div class="pipe-count">29 deals · avg $6,256</div>
+      <div class="pipe-bar-track"><div class="pipe-bar-fill" style="width:65%;background:var(--green)"></div></div>
+    </div>
+    <div class="pipe-block">
+      <div class="pipe-label">Negotiation</div>
+      <div class="pipe-val" style="color:var(--amber)">$92,009</div>
+      <div class="pipe-count">14 deals · avg $6,572</div>
+      <div class="pipe-bar-track"><div class="pipe-bar-fill" style="width:32%;background:var(--amber)"></div></div>
+    </div>
+    <div class="pipe-block">
+      <div class="pipe-label">Lost</div>
+      <div class="pipe-val" style="color:var(--red)">$8,319</div>
+      <div class="pipe-count">1 deal</div>
+      <div class="pipe-bar-track"><div class="pipe-bar-fill" style="width:3%;background:var(--red)"></div></div>
+    </div>
+    <div class="pipe-block">
+      <div class="pipe-label">Total Pipeline Value</div>
+      <div class="pipe-val" style="color:var(--accent)">$281,764</div>
+      <div class="pipe-count">44 deals combined</div>
+      <div class="pipe-bar-track"><div class="pipe-bar-fill" style="width:100%;background:var(--accent)"></div></div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 1 -->
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title"><span></span>Top Dealers by Won Revenue</div>
+      <canvas id="chartDealers" height="260"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title"><span></span>Deals by Stage</div>
+      <canvas id="chartStage" height="260"></canvas>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 2 -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span></span>Won Revenue by City</div>
+      <canvas id="chartCity" height="220"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title"><span></span>Revenue Timeline (Won Deals)</div>
+      <canvas id="chartTimeline" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- DEALS TABLE -->
+  <div class="card">
+    <div class="card-title"><span></span>All Deals</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Dealer</th>
+            <th>City</th>
+            <th>Stage</th>
+            <th>Revenue</th>
+            <th>Reorder</th>
+            <th>Next Action</th>
+            <th>Order #</th>
+          </tr>
+        </thead>
+        <tbody id="dealsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">Premier Food Trailers LLC · Dashboard generated May 2026 · Data from Dashboard Drago.xlsx</div>
+</div>
+
+<script>
+// ─── Data ───────────────────────────────────────────────────────────────────
+const deals = [
+  {date:'Jan 5',dealer:'Birrieria El Conejo',city:'Dallas, TX',stage:'Negotiation',rev:2603.15,reorder:'N',action:'Confirm delivery',order:'BC 042926'},
+  {date:'Jan 5',dealer:'Lunch Box',city:'San Antonio, TX',stage:'Negotiation',rev:5030.14,reorder:'N',action:'Confirm delivery',order:'LB 042226'},
+  {date:'Jan 5',dealer:'ABA Manufacturing',city:'Houston, TX',stage:'Negotiation',rev:2724.31,reorder:'N',action:'Confirm delivery',order:'Proyecto Girasol-1'},
+  {date:'Jan 5',dealer:'Think Big Trailers',city:'San Antonio, TX',stage:'Negotiation',rev:8161.66,reorder:'Y',action:'Confirm delivery',order:'Aliye 20-1'},
+  {date:'May 4',dealer:'Texas Built Food Trailers',city:'Belton, TX',stage:'Won',rev:6562.05,reorder:'Y',action:'Confirm delivery',order:'TBFT 050426-1'},
+  {date:'May 4',dealer:'Custom Food Trailer',city:'Houston, TX',stage:'Won',rev:2185.22,reorder:'Y',action:'Confirm delivery',order:'CT 050426-1'},
+  {date:'May 4',dealer:'ATX Food Truck Builder',city:'Georgetown, TX',stage:'Won',rev:1396.43,reorder:'Y',action:'Confirm delivery',order:'1572-BLASIA-1'},
+  {date:'May 5',dealer:'Remux Food Trailers',city:'San Antonio, TX',stage:'Won',rev:5747.91,reorder:'Y',action:'Confirm delivery',order:'REMUX 050526-1'},
+  {date:'May 6',dealer:'Titan Food Trailer',city:'Houston, TX',stage:'Won',rev:39129.66,reorder:'Y',action:'Confirm delivery',order:'TN4330C-1'},
+  {date:'May 7',dealer:'Trailer Builder',city:'Justin, TX',stage:'Won',rev:3718.99,reorder:'Y',action:'Confirm delivery',order:'TB 050726-1'},
+  {date:'May 7',dealer:'MVA Dallas',city:'Dallas, TX',stage:'Negotiation',rev:2284.08,reorder:'Y',action:'Await PO',order:'T147'},
+  {date:'May 7',dealer:'Big Ticket Sales',city:'San Antonio, TX',stage:'Negotiation',rev:6573.49,reorder:'Y',action:'Await PO',order:'BT 050723-1'},
+  {date:'May 7',dealer:'Think Big Trailers',city:'San Antonio, TX',stage:'Won',rev:8161.66,reorder:'Y',action:'Confirm delivery',order:'Aliye 20-1'},
+  {date:'May 7',dealer:'Big Ticket Sales',city:'San Antonio, TX',stage:'Won',rev:6573.00,reorder:'Y',action:'Await PO',order:'BT 050723'},
+  {date:'May 8',dealer:'Big Ticket Sales',city:'San Antonio, TX',stage:'Won',rev:6573.49,reorder:'Y',action:'Confirm delivery',order:'BT 050723-1'},
+  {date:'May 8',dealer:'Lopez Food Truck',city:'Pasadena, TX',stage:'Negotiation',rev:6094.74,reorder:'Y',action:'Await PO',order:'—'},
+  {date:'May 11',dealer:'Artisan Metals',city:'Phoenix, AZ',stage:'Negotiation',rev:6799.19,reorder:'Y',action:'Await PO',order:'Artisan 051126'},
+  {date:'May 11',dealer:'MVA Dallas',city:'Dallas, TX',stage:'Won',rev:3231.28,reorder:'Y',action:'Confirm delivery',order:'T147-1'},
+  {date:'May 11',dealer:'MVA Dallas',city:'Dallas, TX',stage:'Won',rev:5577.20,reorder:'Y',action:'Confirm delivery',order:'T151-1'},
+  {date:'May 11',dealer:'Texas Built Food Trailers',city:'Belton, TX',stage:'Won',rev:4933.94,reorder:'Y',action:'Confirm delivery',order:'Jill 050826-1'},
+  {date:'May 11',dealer:'MVA Dallas',city:'Dallas, TX',stage:'Won',rev:236.44,reorder:'Y',action:'Confirm delivery',order:'MVA DA 051126-1'},
+  {date:'May 11',dealer:'Remux Food Trailers',city:'San Antonio, TX',stage:'Won',rev:3634.48,reorder:'Y',action:'Confirm delivery',order:'Remux 051126'},
+  {date:'May 11',dealer:'Artisan Metals',city:'Phoenix, AZ',stage:'Negotiation',rev:6799.19,reorder:'Y',action:'Await PO',order:'Artisan 051126'},
+  {date:'May 12',dealer:'ABA Manufacturing',city:'Houston, TX',stage:'Won',rev:4086.48,reorder:'Y',action:'Confirm delivery',order:'Proyecto Catracha-1'},
+  {date:'May 12',dealer:'ABA Manufacturing',city:'Houston, TX',stage:'Won',rev:2724.31,reorder:'Y',action:'Confirm delivery',order:'Proyecto Girasol-1'},
+  {date:'May 13',dealer:'MVA San Antonio',city:'San Antonio, TX',stage:'Negotiation',rev:20168.27,reorder:'Y',action:'Await PO',order:'UFT2604248'},
+  {date:'May 14',dealer:'MVA San Antonio',city:'San Antonio, TX',stage:'Won',rev:11382.61,reorder:'Y',action:'Confirm delivery',order:'UFT2604248-246'},
+  {date:'May 14',dealer:'MVA San Antonio',city:'San Antonio, TX',stage:'Negotiation',rev:9127.14,reorder:'Y',action:'Await PO',order:'UFT2604240-242'},
+  {date:'May 14',dealer:'Trailer Builder',city:'Justin, TX',stage:'Won',rev:1689.79,reorder:'Y',action:'Confirm delivery',order:'TB 051326-1'},
+  {date:'May 15',dealer:'ABA Manufacturing',city:'Houston, TX',stage:'Won',rev:388.16,reorder:'Y',action:'Confirm delivery',order:'RT 051426-1'},
+  {date:'May 15',dealer:'MVA Dallas',city:'Dallas, TX',stage:'Won',rev:3463.96,reorder:'Y',action:'Confirm delivery',order:'T152-1'},
+  {date:'May 18',dealer:'Think Big Trailers',city:'San Antonio, TX',stage:'Won',rev:7312.60,reorder:'Y',action:'Confirm delivery',order:'Raul Sanchez-1'},
+  {date:'May 19',dealer:'Remux Food Trailers',city:'San Antonio, TX',stage:'Won',rev:4592.50,reorder:'Y',action:'Confirm delivery',order:'Remux 051926-1'},
+  {date:'May 20',dealer:'Think Big Trailers',city:'San Antonio, TX',stage:'Won',rev:15159.27,reorder:'Y',action:'Confirm delivery',order:'Carrasco-1'},
+  {date:'May 20',dealer:'MVA Dallas',city:'Dallas, TX',stage:'Won',rev:6577.20,reorder:'Y',action:'Confirm delivery',order:'T152-B'},
+  {date:'May 20',dealer:'Texas Built Food Trailers',city:'Belton, TX',stage:'Won',rev:5944.18,reorder:'Y',action:'Confirm delivery',order:'Jill 051926-2-1'},
+  {date:'May 21',dealer:'Rancho Trailer',city:'Houston, TX',stage:'Won',rev:2752.61,reorder:'Y',action:'Confirm delivery',order:'Proyecto Kathy-1'},
+  {date:'May 22',dealer:'MVA Dallas',city:'Dallas, TX',stage:'Won',rev:9547.48,reorder:'Y',action:'Confirm delivery',order:'T114-1'},
+  {date:'May 22',dealer:'Remux Food Trailers',city:'San Antonio, TX',stage:'Won',rev:4462.44,reorder:'Y',action:'Confirm delivery',order:'Remux 052226-1'},
+  {date:'May 22',dealer:'Alvarez Legacy Ventures',city:'San Antonio, TX',stage:'Negotiation',rev:4331.99,reorder:'N',action:'Await PO',order:'Cardona 16x8 Kentucky'},
+  {date:'May 26',dealer:'Trailer Builder',city:'Justin, TX',stage:'Negotiation',rev:3507.99,reorder:'Y',action:'Await PO',order:'TB 052626'},
+  {date:'May 26',dealer:'Premier Food Trailers',city:'San Antonio, TX',stage:'Lost',rev:8318.89,reorder:'N',action:'Await PO',order:'Premier 052726'},
+  {date:'May 26',dealer:'Premier Food Trailers',city:'San Antonio, TX',stage:'Negotiation',rev:7803.18,reorder:'N',action:'Await PO',order:'Premier 052726'},
+  {date:'May 27',dealer:'Trailer Builder',city:'Justin, TX',stage:'Won',rev:3690.48,reorder:'Y',action:'Confirm delivery',order:'TB 052626-1'},
+];
+
+// ─── Fill table ──────────────────────────────────────────────────────────────
+const tbody = document.getElementById('dealsBody');
+deals.forEach(d => {
+  const stageClass = d.stage==='Won'?'stage-won':d.stage==='Negotiation'?'stage-neg':'stage-lost';
+  const amtClass = d.stage==='Won'?'won-amount':d.stage==='Negotiation'?'neg-amount':'lost-amount';
+  const row = `<tr>
+    <td style="color:var(--text-dim);font-size:12px">${d.date}</td>
+    <td style="font-weight:600">${d.dealer}</td>
+    <td><span class="city-chip">${d.city}</span></td>
+    <td><span class="stage-pill ${stageClass}">${d.stage}</span></td>
+    <td class="amount ${amtClass}">$${d.rev.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+    <td class="${d.reorder==='Y'?'reorder-y':'reorder-n'}">${d.reorder==='Y'?'✓ Yes':'No'}</td>
+    <td style="color:var(--text-dim);font-size:12px">${d.action}</td>
+    <td style="color:var(--text-mute);font-size:11px">${d.order}</td>
+  </tr>`;
+  tbody.insertAdjacentHTML('beforeend', row);
+});
+
+// ─── Chart defaults ──────────────────────────────────────────────────────────
+Chart.defaults.color = '#6b7591';
+Chart.defaults.font.family = 'Inter, Segoe UI, sans-serif';
+Chart.defaults.font.size = 11;
+
+const gridLine = {color:'rgba(31,40,64,0.8)', lineWidth:1};
+const noGrid   = {display:false};
+
+// ─── Top Dealers bar ─────────────────────────────────────────────────────────
+const dealerMap = {};
+deals.filter(d=>d.stage==='Won').forEach(d=>{
+  const k = d.dealer.replace(' LLC','');
+  dealerMap[k] = (dealerMap[k]||0) + d.rev;
+});
+const sortedDealers = Object.entries(dealerMap).sort((a,b)=>b[1]-a[1]);
+const topN = sortedDealers.slice(0,8);
+
+new Chart(document.getElementById('chartDealers'), {
+  type:'bar',
+  data:{
+    labels: topN.map(d=>d[0]),
+    datasets:[{
+      label:'Won Revenue',
+      data: topN.map(d=>d[1]),
+      backgroundColor: [
+        'rgba(45,212,164,0.75)',
+        'rgba(45,212,164,0.62)',
+        'rgba(91,140,255,0.70)',
+        'rgba(91,140,255,0.57)',
+        'rgba(167,139,250,0.70)',
+        'rgba(167,139,250,0.57)',
+        'rgba(34,211,238,0.65)',
+        'rgba(251,191,36,0.65)',
+      ],
+      borderColor:[
+        '#2dd4a4','#2dd4a4','#5b8cff','#5b8cff',
+        '#a78bfa','#a78bfa','#22d3ee','#fbbf24'
+      ],
+      borderWidth:1,
+      borderRadius:6,
+    }]
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.raw.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})}}},
+    scales:{
+      x:{grid:noGrid, ticks:{color:'#6b7591', maxRotation:30, minRotation:20}},
+      y:{grid:gridLine, border:{dash:[3,3]}, ticks:{color:'#6b7591', callback:v=>'$'+Math.round(v/1000)+'k'}}
+    }
+  }
+});
+
+// ─── Stage donut ─────────────────────────────────────────────────────────────
+new Chart(document.getElementById('chartStage'), {
+  type:'doughnut',
+  data:{
+    labels:['Won','Negotiation','Lost'],
+    datasets:[{
+      data:[29,14,1],
+      backgroundColor:['rgba(45,212,164,0.80)','rgba(251,191,36,0.80)','rgba(255,90,118,0.80)'],
+      borderColor:['#0d1322','#0d1322','#0d1322'],
+      borderWidth:3,
+      hoverOffset:6
+    }]
+  },
+  options:{
+    responsive:true,
+    cutout:'68%',
+    plugins:{
+      legend:{position:'bottom',labels:{padding:20,usePointStyle:true,pointStyleWidth:10}},
+      tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw} deals`}}
+    }
+  }
+});
+
+// ─── City bar ────────────────────────────────────────────────────────────────
+const cityMap = {};
+deals.filter(d=>d.stage==='Won').forEach(d=>{
+  cityMap[d.city] = (cityMap[d.city]||0) + d.rev;
+});
+const sortedCities = Object.entries(cityMap).sort((a,b)=>b[1]-a[1]);
+
+new Chart(document.getElementById('chartCity'), {
+  type:'bar',
+  data:{
+    labels: sortedCities.map(c=>c[0].replace(', TX','').replace(', AZ',' (AZ)')),
+    datasets:[{
+      label:'Won Revenue',
+      data: sortedCities.map(c=>c[1]),
+      backgroundColor:[
+        'rgba(91,140,255,0.75)',
+        'rgba(167,139,250,0.70)',
+        'rgba(34,211,238,0.65)',
+        'rgba(45,212,164,0.65)',
+        'rgba(251,191,36,0.60)',
+        'rgba(255,90,118,0.60)',
+      ],
+      borderWidth:0,
+      borderRadius:6,
+    }]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.raw.toLocaleString('en-US',{minimumFractionDigits:0})}}},
+    scales:{
+      x:{grid:gridLine,border:{dash:[3,3]},ticks:{color:'#6b7591',callback:v=>'$'+Math.round(v/1000)+'k'}},
+      y:{grid:noGrid,ticks:{color:'#9aa4bf'}}
+    }
+  }
+});
+
+// ─── Timeline line chart ─────────────────────────────────────────────────────
+const timelineMap = {};
+deals.filter(d=>d.stage==='Won').forEach(d=>{
+  timelineMap[d.date] = (timelineMap[d.date]||0) + d.rev;
+});
+const tlKeys = Object.keys(timelineMap);
+const tlVals = tlKeys.map(k=>timelineMap[k]);
+
+// running cumulative
+const cumulativeVals = [];
+tlVals.reduce((acc,v,i)=>{ cumulativeVals[i]=acc+v; return acc+v; },0);
+
+new Chart(document.getElementById('chartTimeline'), {
+  type:'line',
+  data:{
+    labels: tlKeys,
+    datasets:[
+      {
+        label:'Daily Won',
+        data: tlVals,
+        borderColor:'rgba(91,140,255,0.9)',
+        backgroundColor:'rgba(91,140,255,0.12)',
+        fill:true,
+        tension:.4,
+        pointRadius:4,
+        pointBackgroundColor:'#5b8cff',
+        pointBorderColor:'#0d1322',
+        pointBorderWidth:2,
+        yAxisID:'y',
+      },
+      {
+        label:'Cumulative',
+        data: cumulativeVals,
+        borderColor:'rgba(45,212,164,0.9)',
+        backgroundColor:'transparent',
+        borderDash:[5,3],
+        fill:false,
+        tension:.4,
+        pointRadius:0,
+        yAxisID:'y2',
+      }
+    ]
+  },
+  options:{
+    responsive:true,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{position:'bottom',labels:{padding:16,usePointStyle:true,pointStyleWidth:10}},
+      tooltip:{callbacks:{label:c=>' $'+c.raw.toLocaleString('en-US',{minimumFractionDigits:0})}}
+    },
+    scales:{
+      x:{grid:noGrid,ticks:{color:'#6b7591',maxRotation:30,minRotation:20}},
+      y:{grid:gridLine,border:{dash:[3,3]},ticks:{color:'#6b7591',callback:v=>'$'+Math.round(v/1000)+'k'},position:'left'},
+      y2:{grid:{display:false},ticks:{color:'#2dd4a4',callback:v=>'$'+Math.round(v/1000)+'k'},position:'right'},
+    }
+  }
+});
+</script>
+</body>
+</html>
